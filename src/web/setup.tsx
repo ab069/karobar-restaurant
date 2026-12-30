@@ -1,5 +1,5 @@
 import { formatDecimal, type Me } from "karobar-core/shared";
-import { api, Dialog, Field, Form, ItemsScreen, Loaded, readNumber, SettingsScreen, useLang, useLoad, useToast } from "karobar-core/ui";
+import { api, Dialog, edited, Field, Form, ItemsScreen, Loaded, readNumber, SettingsScreen, useLang, useLoad, useToast } from "karobar-core/ui";
 import { useState } from "react";
 import type { Table } from "../shared.ts";
 
@@ -11,8 +11,9 @@ export function MenuScreen({ me }: { me: Me }) {
       <label className="check"><input type="checkbox" name="kitchen" defaultChecked={dishes.data?.find((d) => d.itemId === item?.id)?.kitchen ?? true} />{t("The kitchen makes this")}</label>
     ),
     save: async (data, body, item) => {
-      const dish = { ...body, kitchen: data.has("kitchen") };
-      await (item ? api("PATCH", `/dishes/${item.id}`, dish) : api("POST", "/dishes", dish));
+      const kitchen = data.has("kitchen");
+      const before = dishes.data?.find((d) => d.itemId === item?.id)?.kitchen ?? true;
+      await (item ? api("PATCH", `/dishes/${item.id}`, { ...body, ...edited({ kitchen: before }, { kitchen }) }) : api("POST", "/dishes", { ...body, kitchen }));
       await dishes.reload();
     },
   }} />;
@@ -51,8 +52,10 @@ function RestaurantSettings() {
         <Dialog title={t(row ? "Edit table" : "Add table")} onClose={() => setEditing(undefined)}>
           <Form submit={t("Save")} onSubmit={async (data) => {
             const body = { name: data.get("name"), area: data.get("area"), seats: Number(data.get("seats")) };
-            if (row) await api("PATCH", `/tables/${row.id}`, { ...body, active: data.has("active") });
-            else await api("POST", "/tables", body);
+            if (row) {
+              const changes = edited(row, { ...body, active: data.has("active") });
+              if (Object.keys(changes).length > 0) await api("PATCH", `/tables/${row.id}`, changes);
+            } else await api("POST", "/tables", body);
             setEditing(undefined);
             await tables.reload();
           }}>

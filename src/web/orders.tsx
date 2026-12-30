@@ -1,6 +1,6 @@
 import { can, discountNeedsManager, formatDecimal, parseDecimal, priceCart, QTY, type Item, type Me, type Sale } from "karobar-core/shared";
 import {
-  api, Checkout, Dialog, Field, Form, Loaded, Money, newId, readMoney, Select, Shelf, useLang, useLoad, useSettings, useToast,
+  api, Checkout, Dialog, edited, Field, Form, Loaded, Money, newId, readMoney, Select, Shelf, useLang, useLoad, useSettings, useToast,
 } from "karobar-core/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { billLines, stillDue, type Order, type OrderKind, type OrderLine, type OrderSummary, type Table } from "../shared.ts";
@@ -250,6 +250,7 @@ function Details({ me, kind, order, now, onClose, onSaved }: {
   me: Me; kind: OrderKind; order: Order | undefined; now: DetailFields; onClose: () => void; onSaved: (next: DetailFields | Order) => void;
 }) {
   const { t } = useLang();
+  const [was] = useState(order);
   const tables = useLoad<Table[]>("/tables");
   const free = tables.data?.filter((x) => !x.orderId || x.id === order?.tableId) ?? [];
   const closed = !!order?.closedAt || !can(me, "orders.write");
@@ -261,7 +262,9 @@ function Details({ me, kind, order, now, onClose, onSaved }: {
         if (!Number.isInteger(guests) || guests < 1) throw new Error("Enter how many guests there are");
         const next = { guests, name: text("name"), phone: text("phone"), address: text("address"), note: text("note"), deliveryFee: kind === "delivery" ? readMoney(data, "deliveryFee") : 0 };
         const tableId = text("tableId");
-        onSaved(order ? await api<Order>("PATCH", `/orders/${order.id}`, { ...next, ...(tableId ? { tableId } : {}) }) : next);
+        if (!was) { onSaved(next); return; }
+        const changes = edited(was, { ...next, ...(tableId ? { tableId } : {}) });
+        onSaved(Object.keys(changes).length > 0 ? await api<Order>("PATCH", `/orders/${was.id}`, changes) : was);
       }}>
         <fieldset className="form" disabled={closed}>
           {kind === "dine_in" && order && free.length > 0 && <Select label={t("Table")} name="tableId" defaultValue={order.tableId ?? ""} options={free.map((x) => [x.id, x.name])} />}

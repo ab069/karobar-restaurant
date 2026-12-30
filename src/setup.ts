@@ -26,12 +26,12 @@ export function setupRoutes(app: FastifyInstance, sql: Db): void {
   });
   app.patch("/api/tables/:id", { config: { permission: "settings.write" } }, async (req) => {
     const { id } = idParam.parse(req.params);
-    const body = table.extend({ active: z.boolean() }).parse(req.body);
+    const body = table.extend({ active: z.boolean() }).partial().refine((b) => Object.keys(b).length > 0, "Nothing to change").parse(req.body);
     return sql.begin(async (tx) => {
       const [row] = await tx<{ id: string }[]>`select id from dining_tables where id = ${id} and branch_id = ${req.me.branchId} for update`;
       if (!row) throw notFound("Table");
       const [busy] = await tx`select 1 from orders where table_id = ${id} and closed_at is null`;
-      if (busy && !body.active) throw new AppError(409, "table_in_use", "This table has an open order");
+      if (busy && body.active === false) throw new AppError(409, "table_in_use", "This table has an open order");
       await tx`update dining_tables set ${tx(body)} where id = ${id}`;
       await audit(tx, req.me.id, "table.update", id, body);
       return row;
@@ -65,10 +65,10 @@ export function setupRoutes(app: FastifyInstance, sql: Db): void {
   });
   app.patch("/api/dishes/:id", { config: { permission: "items.write" } }, async (req) => {
     const { id } = idParam.parse(req.params);
-    const dish = kitchen.parse(req.body);
+    const dish = kitchen.partial().parse(req.body);
     return sql.begin(async (tx) => {
       const item = await updateItem(tx, req.me, id, req.body);
-      await tx`insert into dishes ${tx({ ...dish, itemId: id })} on conflict (item_id) do update set kitchen = ${dish.kitchen}`;
+      if (dish.kitchen !== undefined) await tx`insert into dishes ${tx({ ...dish, itemId: id })} on conflict (item_id) do update set kitchen = ${dish.kitchen}`;
       return can(req.me, "items.cost") ? item : { ...item, cost: undefined };
     });
   });
