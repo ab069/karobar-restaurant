@@ -1,6 +1,6 @@
 {
   "name": "karobar-restaurant",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Tables, kitchen and till for a restaurant: orders from any phone, a kitchen screen, split bills, service charge, stock and reports. English and Urdu.",
   "license": "AGPL-3.0-only",
@@ -27,7 +27,7 @@
     "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource/noto-nastaliq-urdu": "^6.0.1",
     "fastify": "^5.12.10",
-    "karobar-core": "https://github.com/ab069/karobar-core/releases/download/v0.2.1/karobar-core-0.2.1.tgz",
+    "karobar-core": "https://github.com/ab069/karobar-core/releases/download/v0.2.3/karobar-core-0.2.3.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
