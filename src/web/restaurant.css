@@ -1,0 +1,35 @@
+.area { display: grid; gap: .6rem; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.tables button { display: grid; grid-template-rows: 1fr auto auto; justify-items: start; gap: .25rem; width: 100%; height: 8.5rem; padding: .75rem .9rem; border-color: var(--rule); text-align: start; }
+.tables strong { font-size: 1.5rem; font-stretch: 85%; line-height: 1.2; }
+/* A table with guests is a page in the book: white with the red margin. An empty one is bare desk. */
+.tables button:not(.busy) { background: transparent; border-style: dashed; border-color: #7b88a8; }
+.tables .busy { border-inline-start: 4px solid var(--margin); }
+.when { color: var(--ink-soft); font-weight: 400; }
+.state { display: flex; align-items: center; gap: .6rem; }
+
+.till .order { grid-template-rows: auto minmax(6rem, 1fr) auto; }
+.order > header { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--rule); background: var(--paper); position: relative; }
+.order > header h1 { flex: 1; font-size: 1.35rem; text-align: center; }
+.order small, .tickets small { font-weight: 400; color: var(--ink-soft); }
+.scroll-lines { overflow-y: auto; }
+.scroll-lines h2 { padding: .9rem 1rem .4rem; padding-inline-start: 6.5rem; font-size: 1rem; }
+.order .lines li { grid-template-columns: 4.5rem minmax(0, 1fr) auto auto; padding-inline-end: 1rem; }
+.count { font-weight: 700; text-align: center; }
+.lines .what .link { display: block; min-height: 1.75rem; font-weight: 400; font-size: .9rem; }
+.steps { display: flex; gap: .4rem; }
+.steps button { width: 2.75rem; padding: 0; font-size: 1.25rem; }
+.split { margin: 0; padding: 0; list-style: none; }
+.split li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; align-items: start; margin: 0; padding: 0; list-style: none; }
+.tickets > li { display: grid; gap: .5rem; padding: .9rem; border-top: 4px solid var(--margin); }
+.tickets header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.tickets h2 { font-size: 1.5rem; font-stretch: 85%; }
+.tickets ul { margin: 0; padding: 0; list-style: none; }
+.tickets ul button { display: grid; grid-template-columns: 2.5rem 1fr; gap: .5rem; width: 100%; min-height: 3.25rem; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; font-size: 1.15rem; text-align: start; align-items: center; }
+.tickets ul small { display: block; color: #8d1528; font-weight: 650; font-size: 1rem; }
+.tickets [aria-pressed="true"] { text-decoration: line-through; color: var(--ink-soft); }
+.tickets .note { padding: .4rem .6rem; background: #fdf1d8; border-radius: 3px; font-weight: 600; }
+
+@media (max-width: 60rem) { .till .order { height: auto; } }
